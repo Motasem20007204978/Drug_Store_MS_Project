@@ -1,3 +1,37 @@
+<div dir="rtl">
+
+# واجهة برمجية لإدارة صيدلية
+
+[English below](#drug-store-management-system-api)
+
+واجهة REST لإدارة مخزون الأدوية وطلبات العملاء واعتماد المدير، مع إشعارات فورية. مبنية بـ Django REST Framework وتعمل كحزمة Docker Compose فيها عمّال خلفية ومراقبة.
+
+## الميزات
+
+- **الأدوار:** مدير (staff) وعملاء. المدير ينشئ حساب العميل، وتُرسل كلمة مرور عشوائية إلى بريده.
+- **الأدوية:** إضافة وتعديل وحذف ناعم (لا يُحذف من الطلبات القديمة)، واستيراد من ملف CSV، واختيار الحقول المطلوبة بـ `?fields=`.
+- **الطلبات:** العميل يطلب عدة أدوية، وتُفحص الكمية مقابل المخزون، ويُنقص المخزون عند الحفظ. المدير يعتمد الطلب فيصبح `completed` ولا يُعدَّل، ويصدّر الطلبات المكتملة CSV.
+- **الإشعارات:** طلب جديد يُشعر المدير، والاعتماد يُشعر العميل، عبر WebSocket، ومهمة مجدولة تنظّف المقروءة.
+- **المصادقة:** Token بالبريد، وتغيير كلمة المرور، ونسيتها بالرابط المرسل.
+
+## التشغيل
+
+```bash
+cp .env_example .env     # عبّئ القيم
+docker compose up --build
+docker compose exec web python manage.py createsuperuser
+```
+
+التوثيق التفاعلي: `http://localhost:5000/api/swagger-ui/`
+
+## ملاحظات قبل الإنتاج
+
+`DEBUG=True` وقاعدة SQLite في `settings.py`، وملفات الاختبارات فارغة. التفاصيل بالإنجليزية أدناه.
+
+</div>
+
+---
+
 # Drug Store Management System API
 
 REST API for managing a drug store: drug inventory, customer orders, staff approval and real-time notifications. Built with Django REST Framework and shipped as a Docker Compose stack with background workers and monitoring.
