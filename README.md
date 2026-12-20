@@ -4,7 +4,7 @@
 
 [English below](#drug-store-management-system-api)
 
-واجهة REST لإدارة مخزون الأدوية وطلبات العملاء واعتماد المدير، مع إشعارات فورية. مبنية بـ Django REST Framework وتعمل كحزمة Docker Compose فيها عمّال خلفية ومراقبة. وفي المستودع نفسه واجهة أمامية (قوالب Django مع PyScript) وتصاميم الواجهة في `docs/ui-design/`.
+واجهة REST لإدارة مخزون الأدوية وطلبات العملاء واعتماد المدير، مع إشعارات فورية. مبنية بـ Django REST Framework وتعمل كحزمة Docker Compose فيها عمّال خلفية ومراقبة. وفي المستودع نفسه واجهة أمامية (قوالب Django مع PyScript) وتصاميم الواجهة في `docs/ui-design/` ومخططات التصميم (حالات الاستخدام، الفئات، قاعدة البيانات، التسلسل) في `docs/diagrams/`.
 
 ## الميزات
 
@@ -35,7 +35,7 @@ docker compose exec web python manage.py createsuperuser
 
 # Drug Store Management System API
 
-REST API for managing a drug store: drug inventory, customer orders, staff approval and real-time notifications. Built with Django REST Framework and shipped as a Docker Compose stack with background workers and monitoring. The same project also contains a browser frontend (Django templates with PyScript) and the UI design it follows; see [Frontend](#frontend) and [UI design](#ui-design).
+REST API for managing a drug store: drug inventory, customer orders, staff approval and real-time notifications. Built with Django REST Framework and shipped as a Docker Compose stack with background workers and monitoring. The same project also contains a browser frontend (Django templates with PyScript) and the UI design it follows; see [Frontend](#frontend), [UI design](#ui-design) and [Design diagrams](#design-diagrams).
 
 ## What it does
 
@@ -189,6 +189,49 @@ These are the design mockups the frontend follows (sample data and Lorem Ipsum, 
 | **Drugs** | **Edit a drug** |
 | ![Drugs](docs/ui-design/admin-drugs.jpg) | ![Edit a drug](docs/ui-design/admin-drugs-edit.jpg) |
 
+## Design diagrams
+
+The UML and data diagrams made when the system was designed (Visual Paradigm and dbdiagram.io). They describe the intended design, so check the code when they differ. For example, the ER diagram names the drug fields `drug_name` and the user picture `picture`, while the models use `name` and `profile_pic`, and the code adds a soft-delete flag `is_active` to drugs.
+
+| Use case | Class |
+|---|---|
+| ![Use case](docs/diagrams/use-case.png) | ![Class](docs/diagrams/class.png) |
+| **Entity relationship** | **Components** |
+| ![ER](docs/diagrams/er.png) | ![Components](docs/diagrams/component.png) |
+
+<details>
+<summary>Activity, state and sequence diagrams</summary>
+
+**Overall activity**
+
+![Overall activity](docs/diagrams/activity-overview.png)
+
+**Login and reset password**
+
+![Login and reset password](docs/diagrams/activity-login-reset-password.png)
+
+**Create and modify an order**
+
+![Create and modify an order](docs/diagrams/activity-create-modify-order.png)
+
+**Admin state**
+
+![Admin state](docs/diagrams/state-admin.png)
+
+**Pharmacy state**
+
+![Pharmacy state](docs/diagrams/state-pharmacy.png)
+
+**Admin sequence**
+
+![Admin sequence](docs/diagrams/sequence-admin.png)
+
+**Pharmacy sequence**
+
+![Pharmacy sequence](docs/diagrams/sequence-pharmacy.png)
+
+</details>
+
 ## Project layout
 
 ```
@@ -207,6 +250,7 @@ nginx/                     reverse proxy and static/media serving
 monitor.yml                Prometheus scrape config
 docker-compose.yml         web, redis, celery, celery-beat, flower, nginx, prometheus
 docs/ui-design/            design mockups used in this README
+docs/diagrams/             UML and ER diagrams used in this README
 ```
 
 ## Notes before production
