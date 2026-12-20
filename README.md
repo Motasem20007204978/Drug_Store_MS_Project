@@ -4,7 +4,7 @@
 
 [English below](#drug-store-management-system-api)
 
-واجهة REST لإدارة مخزون الأدوية وطلبات العملاء واعتماد المدير، مع إشعارات فورية. مبنية بـ Django REST Framework وتعمل كحزمة Docker Compose فيها عمّال خلفية ومراقبة.
+واجهة REST لإدارة مخزون الأدوية وطلبات العملاء واعتماد المدير، مع إشعارات فورية. مبنية بـ Django REST Framework وتعمل كحزمة Docker Compose فيها عمّال خلفية ومراقبة. وفي المستودع نفسه واجهة أمامية (قوالب Django مع PyScript) وتصاميم الواجهة في `docs/ui-design/`.
 
 ## الميزات
 
@@ -13,6 +13,7 @@
 - **الطلبات:** العميل يطلب عدة أدوية، وتُفحص الكمية مقابل المخزون، ويُنقص المخزون عند الحفظ. المدير يعتمد الطلب فيصبح `completed` ولا يُعدَّل، ويصدّر الطلبات المكتملة CSV.
 - **الإشعارات:** طلب جديد يُشعر المدير، والاعتماد يُشعر العميل، عبر WebSocket، ومهمة مجدولة تنظّف المقروءة.
 - **المصادقة:** Token بالبريد، وتغيير كلمة المرور، ونسيتها بالرابط المرسل.
+- **الواجهة الأمامية:** صفحات الدخول والطلبات والأدوية والعملاء داخل `src/templates` و`src/static/ps`، تستدعي الـ API من المتصفح (التفاصيل في قسم Frontend أدناه).
 
 ## التشغيل
 
@@ -26,7 +27,7 @@ docker compose exec web python manage.py createsuperuser
 
 ## ملاحظات قبل الإنتاج
 
-`DEBUG=True` وقاعدة SQLite في `settings.py`، وملفات الاختبارات فارغة. التفاصيل بالإنجليزية أدناه.
+`DEBUG=True` وقاعدة SQLite في `settings.py`، وملفات الاختبارات فارغة، والواجهة الأمامية تستدعي `http://localhost:8000` بشكل ثابت بينما Compose يشغّل التطبيق على 5000. التفاصيل بالإنجليزية أدناه.
 
 </div>
 
@@ -34,7 +35,7 @@ docker compose exec web python manage.py createsuperuser
 
 # Drug Store Management System API
 
-REST API for managing a drug store: drug inventory, customer orders, staff approval and real-time notifications. Built with Django REST Framework and shipped as a Docker Compose stack with background workers and monitoring.
+REST API for managing a drug store: drug inventory, customer orders, staff approval and real-time notifications. Built with Django REST Framework and shipped as a Docker Compose stack with background workers and monitoring. The same project also contains a browser frontend (Django templates with PyScript) and the UI design it follows; see [Frontend](#frontend) and [UI design](#ui-design).
 
 ## What it does
 
@@ -132,11 +133,70 @@ Every endpoint needs `Authorization: Token <key>` except login and the password 
 | `PATCH /api/notifications/<username>/<id>` | user | Mark as read |
 | `WS /api/notifs/me?token=<key>` | user | Live notifications |
 
+## Frontend
+
+The frontend lives in the same Django project. Two small apps (`src/frontend/authentication` and `src/frontend/users`) only render templates; the logic runs in the browser as [PyScript](https://pyscript.net) (Python through Pyodide) and calls the REST API with `requests`.
+
+| Page | Path | Notes |
+|---|---|---|
+| Landing | `/` | Public |
+| Login | `/auth/login` | Calls `POST /api/auth/login`; the response is kept in `localStorage` as `auth_data` |
+| Forgot / set password | `/auth/password/reset`, `/auth/password/set` | The set page reads `uuid` and `token` from the emailed link |
+| Profile | `/profile` | Update own profile |
+| Current orders | `/orders/current` | Customers see their pending orders and can delete one; staff see all pending orders and approve them |
+| Archived orders | `/orders/archived` | Completed orders; staff can download them as CSV |
+| New order | `/orders/create` | Customers only: pick a drug, add a quantity, save |
+| Users | `/users` | Staff only: list, add a customer, delete, CSV upload |
+| Drugs | `/drugs` | Staff only: list, edit in place, delete, CSV upload |
+
+The navbar hides the staff or customer links according to `is_staff` in `auth_data`, and opens the notifications WebSocket with the saved token. Templates are in `src/templates`, styles and PyScript files in `src/static/css` and `src/static/ps`.
+
+## UI design
+
+These are the design mockups the frontend follows (sample data and Lorem Ipsum, not screenshots of the running system). The design is for the Gaza Central Company drug store.
+
+**Public**
+
+| Landing | Login |
+|---|---|
+| ![Landing](docs/ui-design/landing.jpg) | ![Login](docs/ui-design/login.jpg) |
+| **Forgot password** | **Reset password** |
+| ![Forgot password](docs/ui-design/forgot-password.jpg) | ![Reset password](docs/ui-design/reset-password.jpg) |
+
+**Pharmacy (customer)**
+
+| New order | Drug picker |
+|---|---|
+| ![New order](docs/ui-design/pharmacy-new-order.jpg) | ![Drug picker](docs/ui-design/pharmacy-drug-picker.jpg) |
+| **Order lines with total** | **Unavailable drug** |
+| ![Order lines](docs/ui-design/pharmacy-order-lines.jpg) | ![Unavailable drug](docs/ui-design/pharmacy-unavailable-drug.jpg) |
+| **Confirm save** | **Delete a line** |
+| ![Confirm save](docs/ui-design/pharmacy-confirm-save.jpg) | ![Delete a line](docs/ui-design/pharmacy-delete-line.jpg) |
+| **Current orders** | **Archived orders** |
+| ![Current orders](docs/ui-design/pharmacy-current-orders.jpg) | ![Archived orders](docs/ui-design/pharmacy-archived-orders.jpg) |
+| **Notifications** | |
+| ![Notifications](docs/ui-design/pharmacy-notifications.jpg) | |
+
+**Admin (staff)**
+
+| Orders to process | Notifications |
+|---|---|
+| ![Orders](docs/ui-design/admin-orders.jpg) | ![Notifications](docs/ui-design/admin-notifications.jpg) |
+| **Filter by date** | **Filter by total price** |
+| ![Date filter](docs/ui-design/admin-filter-date.jpg) | ![Price filter](docs/ui-design/admin-filter-price.jpg) |
+| **Archived orders and export** | **Customers** |
+| ![Archived orders](docs/ui-design/admin-archived-orders.jpg) | ![Customers](docs/ui-design/admin-customers.jpg) |
+| **Drugs** | **Edit a drug** |
+| ![Drugs](docs/ui-design/admin-drugs.jpg) | ![Edit a drug](docs/ui-design/admin-drugs-edit.jpg) |
+
 ## Project layout
 
 ```
 src/
 ├── drug_store/            settings, ASGI/WSGI, Celery app and beat schedule, routing
+├── frontend/              render-only apps: authentication (landing, login, password), users (profile, orders, users, drugs)
+├── templates/             Django templates (base, auth, user pages)
+├── static/                css, icons, images and the PyScript files (`static/ps`)
 └── api/
     ├── auth_app/          token model, login, password flows, WebSocket auth middleware
     ├── users_app/         user management, CSV import, email tasks
@@ -146,6 +206,7 @@ src/
 nginx/                     reverse proxy and static/media serving
 monitor.yml                Prometheus scrape config
 docker-compose.yml         web, redis, celery, celery-beat, flower, nginx, prometheus
+docs/ui-design/            design mockups used in this README
 ```
 
 ## Notes before production
@@ -153,3 +214,6 @@ docker-compose.yml         web, redis, celery, celery-beat, flower, nginx, prome
 - `DEBUG = True` and `ALLOWED_HOSTS = ["*"]` are set in `settings.py`; the database is SQLite. Move all three to environment-driven settings and PostgreSQL first.
 - The `tests.py` files in each app are empty stubs. Order stock rules and permissions are the first things worth covering.
 - The Prometheus job `api` scrapes `/api/prometheus/metrics`, while the app exposes `/prometheus/metrics`; align one of them.
+- The frontend scripts and templates call `http://localhost:8000` (hard-coded in `src/static/ps/*.py` and several templates), but Compose serves the app on port 5000. Read the host from one setting before deploying anywhere else.
+- `src/static/ps/auth.py`, `orders.py` and `users.py` send a fixed `X-CSRFTOKEN` header; drop it or fetch a real token.
+- `base.html` loads `pyscript.js` from the `latest` channel on a CDN and the Bootstrap script URL begins with `tps://`, which cannot load. Pin the PyScript version and fix the URL.
