@@ -35,6 +35,8 @@ docker compose exec web python manage.py createsuperuser
 
 # Drug Store Management System API
 
+![Python](https://img.shields.io/badge/python-3.10-blue) ![Django](https://img.shields.io/badge/django-4.1.3-092E20) ![DRF](https://img.shields.io/badge/DRF-3.13.1-red) ![Docker](https://img.shields.io/badge/docker-compose-2496ED)
+
 REST API for managing a drug store: drug inventory, customer orders, staff approval and real-time notifications. Built with Django REST Framework and shipped as a Docker Compose stack with background workers and monitoring. The same project also contains a browser frontend (Django templates with PyScript) and the UI design it follows; see [Frontend](#frontend), [UI design](#ui-design) and [Design diagrams](#design-diagrams).
 
 ## What it does
@@ -69,7 +71,15 @@ Redis has three jobs here: the cache backend (default timeout 60 s), the Celery 
 
 ## Stack
 
-Django 4.1, Django REST Framework, Channels, Celery with Celery Beat and Flower, Redis, Gunicorn with Uvicorn workers, Nginx, django-prometheus and Prometheus, drf-spectacular (Swagger UI and ReDoc), Docker and Docker Compose.
+| Layer | Technology and version |
+|---|---|
+| Language and runtime | Python 3.10 (`python:3.10-alpine` image) |
+| Web | Django 4.1.3, Django REST Framework 3.13.1, Channels 4.0.0, drf-spectacular 0.24.2 |
+| Background jobs | Celery 5.2.7 with Celery Beat and Flower, Redis 4.3.4 client |
+| Serving | Gunicorn with Uvicorn workers (uvicorn 0.20.0), Nginx |
+| Monitoring | django-prometheus 2.2.0, Prometheus |
+| Database | SQLite (see Notes before production) |
+| Infrastructure | Docker and Docker Compose, Redis (`redis:alpine`) |
 
 ## Quick start
 
@@ -253,6 +263,16 @@ docs/ui-design/            design mockups used in this README
 docs/diagrams/             UML and ER diagrams used in this README
 ```
 
+## Tests
+
+The `tests.py` file in each app is an empty stub, so there are no automated tests yet. Once tests are added, run them with:
+
+```bash
+docker compose exec web python manage.py test
+```
+
+For now, check behaviour by hand in Swagger UI.
+
 ## Notes before production
 
 - `DEBUG = True` and `ALLOWED_HOSTS = ["*"]` are set in `settings.py`; the database is SQLite. Move all three to environment-driven settings and PostgreSQL first.
@@ -261,3 +281,7 @@ docs/diagrams/             UML and ER diagrams used in this README
 - The frontend scripts and templates call `http://localhost:8000` (hard-coded in `src/static/ps/*.py` and several templates), but Compose serves the app on port 5000. Read the host from one setting before deploying anywhere else.
 - `src/static/ps/auth.py`, `orders.py` and `users.py` send a fixed `X-CSRFTOKEN` header; drop it or fetch a real token.
 - `base.html` loads `pyscript.js` from the `latest` channel on a CDN and the Bootstrap script URL begins with `tps://`, which cannot load. Pin the PyScript version and fix the URL.
+
+## License
+
+No license file is included yet, so all rights are reserved by default. Add a `LICENSE` file (for example MIT) if you want others to reuse the code.
