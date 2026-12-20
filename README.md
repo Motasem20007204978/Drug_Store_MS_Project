@@ -284,4 +284,4 @@ For now, check behaviour by hand in Swagger UI.
 
 ## License
 
-No license file is included yet, so all rights are reserved by default. Add a `LICENSE` file (for example MIT) if you want others to reuse the code.
+[MIT](LICENSE).
